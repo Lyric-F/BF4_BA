@@ -1,0 +1,18 @@
+BF4_BA 内置联机组件
+
+EasyTier v2.7.2  ·  EasyTier contributors  ·  LGPL-3.0
+随附官方 Windows x86_64 版的 easytier-core.exe 和 easytier-cli.exe，作为独立进程使用。
+源代码与构建说明见 https://github.com/EasyTier/EasyTier/tree/v2.7.2
+对应源代码下载 https://github.com/EasyTier/EasyTier/archive/refs/tags/v2.7.2.tar.gz
+原始发布页 https://github.com/EasyTier/EasyTier/releases/tag/v2.7.2
+下载包 SHA-256 为 db80fa6721df18cd2a11df9a9ee5061fc39d6ce2ffca005f213eb2b5d9c8bc95。
+许可文件为 LICENSE-EasyTier.txt 和 GPL-3.0.txt。更换或修改组件后可在 BF4_BA 源码 Worker/EasyTier.cs 中更新校验值并构建。
+
+Wintun 0.14.1 amd64  ·  Copyright © 2018–2021 WireGuard LLC. All rights reserved.
+原始签名的 wintun.dll 使用随附的 LICENSE-Wintun.txt。
+https://www.wintun.net/
+https://www.wintun.net/builds/wintun-0.14.1.zip
+
+Packet.dll 来自本目录 NoCapture.c，由 BF4_BA 独立构建。它向 EasyTier 的可选 FakeTCP 后端报告无可用抓包设备，不提供抓包或原始帧收发功能。未包含 Npcap、WinDivert、EasyTier Web 管理服务或桌面客户端。房间使用 UDP 直连和 Wintun。
+
+只向信任的好友提供邀请。使用房间时，请保持 BF4_BA 运行。

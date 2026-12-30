@@ -1,0 +1,323 @@
+<Window x:Class="BattleAssistant.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="BF4_BA">
+  <Window.SystemBackdrop><MicaBackdrop/></Window.SystemBackdrop>
+  <Grid x:Name="Root" RowDefinitions="44,*">
+    <Grid.Resources>
+      <Style x:Key="Block" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="20,17"/>
+      </Style>
+      <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+      </Style>
+      <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="FontSize" Value="16"/>
+      </Style>
+      <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+        <Setter Property="Margin" Value="0,0,0,5"/>
+      </Style>
+    </Grid.Resources>
+    <Grid x:Name="DragBar" Margin="17,0,152,0" ColumnDefinitions="Auto,*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <Image Width="22" Height="22" Source="ms-appx:///Assets/BF4_BA.png"/>
+        <TextBlock Text="BF4_BA" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <TextBlock x:Name="ServiceStatus" Text="服务未启动" Style="{StaticResource Hint}"/>
+      </StackPanel>
+    </Grid>
+    <NavigationView x:Name="Navigation" Grid.Row="1" OpenPaneLength="212" IsPaneOpen="True" PaneDisplayMode="Left"
+        IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="False" IsTitleBarAutoPaddingEnabled="False"
+        SelectionChanged="SelectionChanged" AlwaysShowHeader="False">
+      <Grid RowDefinitions="Auto,*" Background="{ThemeResource LayerFillColorDefaultBrush}">
+        <StackPanel x:Name="Messages" Visibility="Collapsed" Padding="26,14,26,0" Spacing="6">
+          <InfoBar x:Name="Notice" IsOpen="False" Closed="NoticeClosed"/>
+          <ProgressBar x:Name="BusyBar" Maximum="100" Visibility="Collapsed"/>
+        </StackPanel>
+        <Grid Grid.Row="1">
+          <ScrollViewer x:Name="Home" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="18" Padding="30,20,30,28" MaxWidth="1280">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="作战大厅" Style="{StaticResource PageTitle}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <Button Click="BattlelogClick" ToolTipService.ToolTip="在默认浏览器打开本机 Battlelog">
+                    <StackPanel Orientation="Horizontal" Spacing="9"><TextBlock Text="Battlelog"/><FontIcon Glyph="&#xE8A7;" FontSize="13"/></StackPanel>
+                  </Button>
+                  <Button Click="RefreshClick" AutomationProperties.Name="刷新状态" ToolTipService.ToolTip="刷新状态"><FontIcon Glyph="&#xE72C;" FontSize="15"/></Button>
+                </StackPanel>
+              </Grid>
+              <Grid CornerRadius="12" Height="222" Background="#142337">
+                <Image Source="ms-appx:///Assets/cover.jpg" Stretch="UniformToFill"/>
+                <Grid>
+                  <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.3">
+                      <GradientStop Color="#F40B1727"/><GradientStop Color="#A50B1727" Offset="0.40"/><GradientStop Color="#100B1727" Offset="0.88"/>
+                    </LinearGradientBrush>
+                  </Grid.Background>
+                </Grid>
+                <StackPanel VerticalAlignment="Center" Spacing="7" Margin="28,0">
+                  <TextBlock Text="B A T T L E F I E L D   4" FontFamily="Segoe UI Variable Display" CharacterSpacing="80" FontWeight="Bold" FontSize="12" Foreground="#FFD2A0"/>
+                  <TextBlock x:Name="HostName" FontSize="32" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="HostDetail" Foreground="#E9EFF8" TextTrimming="CharacterEllipsis"/>
+                  <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" RequestedTheme="Dark">
+                    <Button x:Name="HostButton" Click="HostClick" Height="39" MinWidth="132" Style="{StaticResource AccentButtonStyle}">
+                      <StackPanel Orientation="Horizontal" Spacing="9"><FontIcon x:Name="HostGlyph" Glyph="&#xE7E8;" FontSize="16"/><TextBlock x:Name="HostButtonLabel" Text="一键开服" FontWeight="SemiBold"/></StackPanel>
+                    </Button>
+                    <Button Click="LaunchClick" x:Name="PlayButton" Height="39" MinWidth="132" Background="#B11E2A38" BorderBrush="#77FFFFFF">
+                      <StackPanel Orientation="Horizontal" Spacing="9"><FontIcon Glyph="&#xE768;" FontSize="15"/><TextBlock Text="启动游戏"/></StackPanel>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+              <Border Style="{StaticResource Block}">
+                <Grid ColumnDefinitions="*,Auto,*,Auto,*" ColumnSpacing="20">
+                  <StackPanel Spacing="7">
+                    <TextBlock Text="游玩方式" Style="{StaticResource Hint}"/>
+                    <Button x:Name="RoomMode" Visibility="Collapsed" HorizontalAlignment="Stretch" Click="OpenPage" Tag="room" Content="好友联机"/>
+                    <ComboBox x:Name="Mode" HorizontalAlignment="Stretch" SelectionChanged="ModeChanged">
+                      <ComboBoxItem Content="仅本机游玩"/><ComboBoxItem Content="Radmin 联机"/><ComboBoxItem Content="自定义主机 IP"/>
+                    </ComboBox>
+                  </StackPanel>
+                  <Border Grid.Column="1" Width="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                  <StackPanel Grid.Column="2" Spacing="7">
+                    <TextBlock Text="Blaze IP" Style="{StaticResource Hint}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                      <TextBlock x:Name="LocalAddress" Text="127.0.0.1" FontFamily="Consolas" FontSize="16" VerticalAlignment="Center"/>
+                      <ComboBox x:Name="Adapter" Visibility="Collapsed" HorizontalAlignment="Stretch" SelectionChanged="AddressChanged"/>
+                      <Button Grid.Column="1" Click="CopyAddress" ToolTipService.ToolTip="复制地址" AutomationProperties.Name="复制地址" Style="{StaticResource SubtleButtonStyle}"><FontIcon Glyph="&#xE8C8;" FontSize="15"/></Button>
+                    </Grid>
+                  </StackPanel>
+                  <Border Grid.Column="3" Width="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                  <StackPanel Grid.Column="4" Spacing="7">
+                    <TextBlock Text="本机玩家" Style="{StaticResource Hint}"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock x:Name="UserLabel" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                      <Button Grid.Column="1" Click="OpenPage" Tag="client" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="编辑玩家" ToolTipService.ToolTip="编辑玩家"><FontIcon Glyph="&#xE70F;" FontSize="15"/></Button>
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5" Margin="0,2,0,-6">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                  <TextBlock Text="地图轮换" Style="{StaticResource Heading}"/>
+                  <TextBlock x:Name="MapCount" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Click="PreviousMap" AutomationProperties.Name="上一组地图" Style="{StaticResource SubtleButtonStyle}"><FontIcon Glyph="&#xE76B;" FontSize="13"/></Button>
+                <Button Grid.Column="2" Click="NextMap" AutomationProperties.Name="下一组地图" Style="{StaticResource SubtleButtonStyle}"><FontIcon Glyph="&#xE76C;" FontSize="13"/></Button>
+              </Grid>
+              <Grid x:Name="Cards" ColumnSpacing="12" ColumnDefinitions="*,*,*,*"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                <TextBlock x:Name="HomeHint" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Click="OpenPage" Tag="setup">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="14"/><TextBlock Text="开服配置"/></StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="RoomPage" Visibility="Collapsed">
+            <StackPanel Spacing="16" Padding="30,22,30,32" MaxWidth="1100">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="好友联机" Style="{StaticResource PageTitle}"/>
+                <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                  <Ellipse x:Name="RoomLight" Width="7" Height="7" Fill="{ThemeResource TextFillColorSecondaryBrush}"/>
+                  <TextBlock x:Name="RoomState" Text="未连接" Style="{StaticResource Hint}"/>
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="双方都打开 BF4_BA。服主创建房间后自动开服，好友随时可以凭邀请加入。" TextWrapping="Wrap"/>
+              <Grid x:Name="RoomForms" ColumnDefinitions="*,*" ColumnSpacing="16">
+                <Border Style="{StaticResource Block}">
+                  <Grid RowDefinitions="*,Auto" RowSpacing="20">
+                    <StackPanel Spacing="14">
+                      <StackPanel Orientation="Horizontal" Spacing="11">
+                        <FontIcon Glyph="&#xE710;" FontSize="18" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="创建房间" Style="{StaticResource Heading}"/>
+                      </StackPanel>
+                      <TextBlock Text="我来开服，邀请好友加入" Style="{StaticResource Hint}"/>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <ComboBox x:Name="RoomLine" Header="连接方式" HorizontalAlignment="Stretch" SelectionChanged="RoomLineChanged"/>
+                        <Button Grid.Column="1" VerticalAlignment="Bottom" Click="RoomRefresh" ToolTipService.ToolTip="重新检测网络" AutomationProperties.Name="重新检测网络"><FontIcon Glyph="&#xE72C;" FontSize="14"/></Button>
+                      </Grid>
+                      <TextBox x:Name="RoomPublic" Header="路由器的公网 IPv4" PlaceholderText="填写已映射的公网地址" Visibility="Collapsed"/>
+                      <TextBlock x:Name="RoomNote" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                    <Button x:Name="CreateRoomButton" Grid.Row="1" Content="建房并开服" Click="CreateRoom" HorizontalAlignment="Stretch" Height="38" Style="{StaticResource AccentButtonStyle}"/>
+                  </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Block}">
+                  <Grid RowDefinitions="*,Auto" RowSpacing="20">
+                    <StackPanel Spacing="14">
+                      <StackPanel Orientation="Horizontal" Spacing="11">
+                        <FontIcon Glyph="&#xE716;" FontSize="18" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="加入房间" Style="{StaticResource Heading}"/>
+                      </StackPanel>
+                      <TextBlock Text="我有好友发来的邀请，无需在本机开服" Style="{StaticResource Hint}"/>
+                      <TextBox x:Name="JoinCode" Header="房间号" MaxLength="160" PlaceholderText="可直接粘贴整条邀请" TextChanged="InvitationChanged" FontFamily="Consolas, Microsoft YaHei UI"/>
+                      <PasswordBox x:Name="JoinSecret" Header="房间密码" MaxLength="32" PlaceholderText="区分大小写" PasswordRevealMode="Peek"/>
+                    </StackPanel>
+                    <Button Grid.Row="1" Content="加入房间" Click="JoinRoom" HorizontalAlignment="Stretch" Height="38"/>
+                  </Grid>
+                </Border>
+              </Grid>
+              <Border x:Name="RoomSession" Visibility="Collapsed" Style="{StaticResource Block}">
+                <StackPanel Spacing="16">
+                  <TextBlock x:Name="RoomHeading" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap"/>
+                  <ProgressBar x:Name="RoomWait" IsIndeterminate="True"/>
+                  <TextBlock x:Name="RoomDetails" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                  <StackPanel x:Name="RoomInvite" Spacing="12">
+                    <TextBox x:Name="ShareCode" IsReadOnly="True" Header="房间号" FontFamily="Consolas"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="房间号包含直连地址。邀请同时包含密码，仅发给你信任的好友。"/>
+                    <StackPanel Spacing="8" Orientation="Horizontal">
+                      <Button x:Name="ShareAll" Click="CopyInvite" Tag="both" Content="复制邀请"/>
+                      <Button Click="CopyInvite" Tag="code" Content="复制房间号"/>
+                      <Button Click="CopyInvite" Tag="password" Content="复制密码"/>
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="RoomPlay" Click="RoomPlayClick" Content="启动游戏" Style="{StaticResource AccentButtonStyle}"/>
+                    <Button x:Name="RoomExit" Click="RoomLeave" Content="离开房间"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Block}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="直连须知" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                  <TextBlock TextWrapping="Wrap" Text="已内置 EasyTier。双方需允许 Windows 管理员授权，并保持 BF4_BA 运行，可收起到托盘。游戏玩家 ID 不能相同。"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="不使用公共节点或中继。异地需要可达的公网 IPv4 或 IPv6，放行 UDP 24901。双方都无法接收入站连接时，无法仅凭房间号穿透运营商网络。"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="Setup" Visibility="Collapsed">
+            <StackPanel Spacing="16" Padding="30,22,30,32" MaxWidth="1100">
+              <TextBlock Text="开服配置" Style="{StaticResource PageTitle}"/>
+              <Border Style="{StaticResource Block}">
+                <StackPanel Spacing="14">
+                  <TextBlock Text="服务器" Style="{StaticResource Heading}"/>
+                  <TextBox x:Name="Source" Header="离线版 Server 源目录" PlaceholderText="选择包含 BF4BlazeServer.exe 的目录"/>
+                  <Button Click="Browse" Tag="source" Content="选择 Server 文件夹"/>
+                  <TextBox x:Name="Install" Header="独立安装目录" PlaceholderText="例如 D:\BF4_BA_Server"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="Browse" Tag="install" Content="选择安装目录"/>
+                    <Button Click="ExistingClick" x:Name="Existing" Content="选择已有安装"/>
+                    <Button Click="CreateNew" Content="新建安装"/>
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource Hint}" Text="新部署会复制约 3.3 GB 文件，请使用单独的英文空目录。选中旧安装后会沿用该目录的配置与存档。"/>
+                  <TextBox x:Name="NewName" Header="新服务器名称" MaxLength="60"/>
+                  <TextBlock x:Name="SetupHint" Style="{StaticResource Hint}"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="SaveSetupClick" Content="保存配置" Style="{StaticResource AccentButtonStyle}"/>
+                    <Button Click="PrepareClick" Content="部署并打开管理页"/>
+                    <Button Click="VerifyClick" Content="校验文件"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Block}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="应用外观" Style="{StaticResource Heading}"/>
+                    <TextBlock Text="同时应用于大厅和管理页" Style="{StaticResource Hint}"/>
+                  </StackPanel>
+                  <ComboBox Grid.Column="1" x:Name="ThemeChoice" SelectionChanged="ThemeChanged" VerticalAlignment="Center" Width="144">
+                    <ComboBoxItem Content="跟随系统"/><ComboBoxItem Content="浅色"/><ComboBoxItem Content="深色"/>
+                  </ComboBox>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Block}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="服务运行时关闭窗口" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+                  <ComboBox Grid.Column="1" x:Name="CloseChoice" Width="198" SelectionChanged="CloseChanged">
+                    <ComboBoxItem Content="询问并记住选择"/><ComboBoxItem Content="收起到托盘"/><ComboBoxItem Content="退出并保留服务"/>
+                  </ComboBox>
+                </Grid>
+              </Border>
+              <TextBlock Style="{StaticResource Hint}" Text="BF4_BA   ·   WinUI 3    /    BF4 Host Panel 0.8.6    /    LAN BOT ALPHA V2   ·   感谢 Miksaka_Mikoto_01 与社区作者"/>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="Client" Visibility="Collapsed">
+            <StackPanel Spacing="16" Padding="30,22,30,32" MaxWidth="1100">
+              <TextBlock Text="游戏启动" Style="{StaticResource PageTitle}"/>
+              <Border Style="{StaticResource Block}"><StackPanel Spacing="15">
+                <TextBlock Text="本机游戏" Style="{StaticResource Heading}"/>
+                <TextBox x:Name="GameDir" Header="游戏根目录" PlaceholderText="选择已放置 V2 启动器及补丁的游戏目录"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Click="Browse" Tag="game" Content="选择游戏文件夹"/>
+                  <Button Click="ReadIdClick" Content="读取启动器配置"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                  <TextBox x:Name="Player" Header="玩家 ID" MaxLength="64" PlaceholderText="与存档保持一致"/>
+                  <TextBox x:Name="Remote" Header="加入好友的 Blaze IP（可选）" PlaceholderText="留空使用本机开服地址"/>
+                </Grid>
+                <TextBox x:Name="Extra" Header="附加启动参数（可选）" MaxLength="2048"/>
+                <TextBlock x:Name="ClientHint" Style="{StaticResource Hint}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="LaunchClient" Click="LaunchClick" Content="启动游戏" Style="{StaticResource AccentButtonStyle}"/>
+                  <Button Click="SaveClientClick" Content="保存设置"/>
+                  <Button Click="OpenPage" Tag="overview" Content="自定义材质"/>
+                </StackPanel>
+              </StackPanel></Border>
+              <Border Style="{StaticResource Block}"><StackPanel Spacing="8">
+                <TextBlock Text="好友联机" Style="{StaticResource Heading}"/>
+                <TextBlock TextWrapping="Wrap" Text="在「好友联机」中创建或加入房间，BF4_BA 会自动选择服主地址。使用原有 Radmin 网络时，仍可在上方填写好友的 Blaze IP。"/>
+                <Button Content="打开好友联机" Tag="room" Click="OpenPage"/>
+                <TextBlock Style="{StaticResource Hint}" Text="好友无需在自己电脑上开服。启动器在后台保持运行，退出游戏后自动关闭。"/>
+                <Button Content="打开客机音效工具" Click="GuestSoundClick"/>
+              </StackPanel></Border>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="Tools" Visibility="Collapsed">
+            <StackPanel Spacing="16" Padding="30,22,30,32" MaxWidth="1100">
+              <TextBlock Text="高级工具" Style="{StaticResource PageTitle}"/>
+              <Border Style="{StaticResource Block}"><StackPanel Spacing="14">
+                <TextBlock Text="管理服务" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Hint}" x:Name="ToolHint"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Click="ControlClick" Tag="Manage" Content="仅启动管理服务"/>
+                  <Button Click="ControlClick" Tag="RestartPanel" Content="重启管理服务"/>
+                  <Button Click="ControlClick" Tag="StopPanel" Content="停止管理服务"/>
+                  <Button Click="ControlClick" Tag="Stop" Content="完整停服"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Click="Browse" Tag="procon" Content="导入 Procon"/>
+                  <Button Click="OpenDirectory" Tag="save" Content="存档目录"/>
+                  <Button Click="OpenDirectory" Tag="log" Content="本次诊断记录"/>
+                  <Button Click="OpenDirectory" Tag="guide" Content="原版教程"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Click="OpenDirectory" Tag="install" Content="打开安装目录"/>
+                  <Button Click="MinimizeTray" Content="收起到托盘"/>
+                </StackPanel>
+              </StackPanel></Border>
+              <Border Style="{StaticResource Block}"><StackPanel Spacing="14">
+                <TextBlock Text="网络诊断" Style="{StaticResource Heading}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Click="RefreshClick" Content="重新检测网卡"/>
+                  <Button Click="PortsClick" Content="检测端口"/>
+                  <Button Click="CopyAddress" Content="复制 Blaze IP"/>
+                  <Button Click="CopyRecord" Content="复制诊断记录"/>
+                </StackPanel>
+                <TextBlock x:Name="Report" FontFamily="Consolas, Microsoft YaHei UI" IsTextSelectionEnabled="True" TextWrapping="Wrap"/>
+                <TextBlock x:Name="History" Style="{StaticResource Hint}" IsTextSelectionEnabled="True"/>
+              </StackPanel></Border>
+            </StackPanel>
+          </ScrollViewer>
+          <StackPanel x:Name="Gate" Visibility="Collapsed" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="17" Margin="32">
+            <FontIcon Glyph="&#xE968;" FontSize="40" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+            <TextBlock x:Name="GateTitle" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="GateDetail" TextAlignment="Center" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button x:Name="ConnectButton" Content="启动管理服务" Click="PrepareClick" Style="{StaticResource AccentButtonStyle}"/>
+              <Button Content="开服配置" Tag="setup" Click="OpenPage"/>
+            </StackPanel>
+          </StackPanel>
+          <Grid x:Name="WebContainer" Visibility="Collapsed"/>
+        </Grid>
+      </Grid>
+    </NavigationView>
+  </Grid>
+</Window>

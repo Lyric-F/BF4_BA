@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyTitle>BF4_BA</AssemblyTitle>
+    <Product>BF4_BA</Product>
+    <ApplicationIcon>..\App\Assets\BF4_BA.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared.cs" Link="Shared.cs" />
+    <Compile Include="..\Room.cs" Link="Room.cs" />
+  </ItemGroup>
+</Project>
