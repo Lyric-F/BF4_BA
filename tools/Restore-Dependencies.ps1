@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Restore only the external inputs needed by a clean source checkout.
 param([string]$EasyTierArchive,[string]$TwinkleAssets)
 $ErrorActionPreference='Stop'

@@ -26,7 +26,11 @@ foreach($proj in 'Worker\BF4_BA.Service.csproj','App\BF4_BA.csproj'){
 # WinUI emits its compiled XAML and PRI into the build directory on this SDK.
 $bin=Join-Path $PSScriptRoot 'App\bin\Release\net10.0-windows10.0.19041.0\win-x64'
 Copy-Item -Path "$bin\*.xbf","$bin\BF4_BA.pri" -Destination $output -Force
-if(Test-Path -LiteralPath 'README.md'){Copy-Item -LiteralPath 'README.md' -Destination $output -Force}
+Copy-Item -LiteralPath 'README.md' -Destination $output -Force
+# Only include the two documentation screenshots from the test installation.
+$guide=Join-Path $output 'docs\guide'
+[void][IO.Directory]::CreateDirectory($guide)
+Copy-Item -LiteralPath 'docs\guide\game-launch.png','docs\guide\bot-settings.png' -Destination $guide -Force
 Copy-Item -LiteralPath 'LICENSE' -Destination $output -Force
 if($Test){& .\Tests\Run.ps1}
 if($Zip){
