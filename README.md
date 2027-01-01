@@ -1,8 +1,21 @@
-# BF4_BA · 战地 4 离线开服与好友联机
+# BF4_BA · 战地 4 离线版扩展启动器
 
-在 Windows 11 上用一个窗口启动《战地 4》、管理本机服务器、调整人机，或邀请好友加入同一场对局。BF4_BA 基于 WinUI 3，配合 **BF4 LAN BOT ALPHA V2** 和 **BF4 Host Panel 0.8.6** 使用。开服和启动器在后台运行，Battlelog 按需在默认浏览器打开。
+[![下载 BF4_BA 最新完整运行包 · Windows 11 x64](docs/guide/download.svg)](https://github.com/Lyric-F/BF4_BA/releases/latest/download/BF4_BA-win-x64.zip)
 
-**第一次来？** 先看[准备清单](#准备清单)。GitHub 当前提供源码，**Code → Download ZIP** 下载的是项目文件。要得到 `BF4_BA.exe`，请按[源码构建](#源码构建)准备原版面板。已有完整运行包的玩家可以直接解压使用。
+**[直接下载 BF4_BA-win-x64.zip](https://github.com/Lyric-F/BF4_BA/releases/latest/download/BF4_BA-win-x64.zip)** · [版本说明与 SHA-256 校验值](https://github.com/Lyric-F/BF4_BA/releases/latest) · [所有版本](https://github.com/Lyric-F/BF4_BA/releases)
+
+**无需编译。** 完整解压 ZIP，进入 `BF4_BA` 文件夹，双击 **`BF4_BA.exe`**。请保留同目录的所有文件。GitHub 的「Code → Download ZIP」和「Source code」供开发者使用。
+
+> [!IMPORTANT]
+> **《战地 4》离线版由 B 站 UP 主制作。** 请先查看 [离线版原作视频（BV1bC4j6wE9V）](https://www.bilibili.com/video/BV1bC4j6wE9V/)。
+>
+> **BF4_BA 是配套的扩展启动器。** 上面的运行包包含启动器和运行依赖。游戏本体、DLC、V2 客户端补丁需要另行准备，自己开服还需要离线版的 `Server` 文件夹。只加入好友的玩家无需部署服务端。
+
+BF4_BA 基于 WinUI 3，整合 BF4 Host Panel 0.8.6 的管理功能，配合 **BF4 LAN BOT ALPHA V2** 使用。你可以在一个窗口里启动游戏、开服、调整人机、切换地图和邀请好友。服务和启动器在后台运行，Battlelog 按需在默认浏览器打开。
+
+## 快速导航
+
+[准备清单](#准备清单) · [全部功能索引](#全部功能索引) · [排查问题](#排查问题) · [源码构建](#源码构建)
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
@@ -181,7 +194,7 @@
 
 | 现象 | 建议按顺序检查 |
 | --- | --- |
-| 解压后找不到 `BF4_BA.exe` | GitHub 的源码包需要先[构建](#源码构建)。运行包则应完整解压，并从其中的 `BF4_BA` 目录启动 |
+| 解压后找不到 `BF4_BA.exe` | 请下载 [Windows 完整运行包](https://github.com/Lyric-F/BF4_BA/releases/latest/download/BF4_BA-win-x64.zip)，完整解压后打开其中的 `BF4_BA` 文件夹。下载文件名应为 `BF4_BA-win-x64.zip` |
 | 提示找不到服务端或游戏 | 「部署与偏好」选择含 `BF4BlazeServer.exe` 的 Server 目录，「游戏启动」选择含游戏本体与 V2 客户端组件的根目录。两者是不同路径 |
 | 提示游戏版本不同 | 查看游戏目录 `version.json` 的 build。选择「仍然启动」仅表示同意尝试该版本，不能保证兼容。V2 推荐 `179547` |
 | 游戏已启动，却提示失去连接 | 先确认服务概览中登录服务可用、游戏服已到 `IN_GAME`。检查好友 IP 是否误填、双方 ID 是否不同，再查看[协议检查](#协议检查)和操作日志 |
@@ -270,4 +283,6 @@ Set-Location BF4_BA
 
 Copyright © 2026–2027 Lyric-F。BF4_BA 自有代码采用 [MIT 许可证](LICENSE)。
 
-感谢 Miksaka_Mikoto_01、BF4 Host Panel 0.8.6（Resbeaconbot）及社区贡献者。本项目独立开发，与 EA、DICE 无隶属关系。游戏、离线服务端、启动器、原版面板与美术资源不在本仓库的 MIT 授权范围内。EasyTier、Wintun 及其他第三方组件保留各自许可，详见[联机组件说明](https://github.com/Lyric-F/BF4_BA/blob/main/ThirdParty/EasyTier/NOTICE.txt)或运行包内的 `EasyTier/NOTICE.txt`。
+感谢 Miksaka_Mikoto_01 制作 [BF4 LAN BOT ALPHA 离线版（B 站原作视频）](https://www.bilibili.com/video/BV1bC4j6wE9V/)，感谢 Resbeaconbot 制作 BF4 Host Panel 0.8.6，也感谢参与测试和改进的社区成员。
+
+本项目独立开发，与 EA、DICE 无隶属关系。游戏、离线服务端、BF4Launcher、原版面板与美术资源不在本仓库的 MIT 授权范围内。EasyTier、Wintun 及其他第三方组件保留各自许可，详见[联机组件说明](https://github.com/Lyric-F/BF4_BA/blob/main/ThirdParty/EasyTier/NOTICE.txt)或运行包内的 `EasyTier/NOTICE.txt`。
