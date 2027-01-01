@@ -39,6 +39,13 @@ public sealed partial class MainWindow
             using var image=File.Create(Path.Combine(CheckDir,key+".png"));
             await web!.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image.AsRandomAccessStream());
         }
+        void CheckClientFields(string scenario){
+            var id=Player.TransformToVisual(Client).TransformPoint(default);
+            var ip=Remote.TransformToVisual(Client).TransformPoint(default);
+            Check(Player.ActualWidth>0 && Remote.ActualWidth>0 &&
+                id.X+Player.ActualWidth < ip.X && ip.X+Remote.ActualWidth <= Client.ActualWidth+1,
+                "client fields separated "+scenario);
+        }
         try{
             Root.Background=new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255,242,244,248));
             await Task.Delay(700);
@@ -48,6 +55,15 @@ public sealed partial class MainWindow
             PreviousMap(this,null!);Check(first==0,"previous maps");
             foreach(string key in new[]{"client","room","setup","tools","home"}){
                 Go(key);await Task.Delay(320);Check(page==key,key);if(key!="home")await Snapshot(key);
+                if(key=="client"){
+                    CheckClientFields("default");
+                    Client.MaxWidth=680;
+                    Remote.Text="192.168.1.9";
+                    await Task.Delay(150);
+                    CheckClientFields("narrow");
+                    Remote.Text="";
+                    Client.ClearValue(FrameworkElement.MaxWidthProperty);
+                }
                 if(key=="room"){
                     var code=new RoomCode(System.Net.IPAddress.Parse("192.168.1.9"),25205,44,49);
                     var pw=RoomCode.Password();
@@ -60,6 +76,9 @@ public sealed partial class MainWindow
             ThemeChoice.SelectedIndex=2;
             Root.Background=new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255,31,33,38));
             await Task.Delay(450);await Snapshot("dark");
+            Go("client");await Task.Delay(320);
+            CheckClientFields("dark");
+            await Snapshot("client-dark");
             if(installation!=null){
                 Check(connected && live!=null,"installation identity and state "+connectionError);
                 if(live!.Online)Check(live.Maps?.Count==13 && live.MapRevision!=null,"live map revision");

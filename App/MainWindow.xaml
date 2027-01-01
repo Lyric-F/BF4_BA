@@ -253,8 +253,8 @@
                   <Button Click="ReadIdClick" Content="读取启动器配置"/>
                 </StackPanel>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                  <TextBox x:Name="Player" Header="玩家 ID" MaxLength="64" PlaceholderText="与存档保持一致"/>
-                  <TextBox x:Name="Remote" Header="加入好友的 Blaze IP（可选）" PlaceholderText="留空使用本机开服地址"/>
+                  <TextBox x:Name="Player" Grid.Column="0" Header="玩家 ID" MaxLength="64" PlaceholderText="与存档保持一致"/>
+                  <TextBox x:Name="Remote" Grid.Column="1" Header="加入好友的 Blaze IP（可选）" PlaceholderText="留空使用本机开服地址"/>
                 </Grid>
                 <TextBox x:Name="Extra" Header="附加启动参数（可选）" MaxLength="2048"/>
                 <TextBlock x:Name="ClientHint" Style="{StaticResource Hint}"/>
