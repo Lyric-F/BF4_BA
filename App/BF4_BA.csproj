@@ -20,6 +20,7 @@
     <Content Include="..\Bridge\**" LinkBase="Bridge" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\Shared.cs" Link="Shared.cs" />
     <Compile Include="..\Room.cs" Link="Room.cs" />
+    <EmbeddedResource Include="..\Tests\Editors.js" LogicalName="Tests.Editors.js" />
     <Content Include="..\ThirdParty\EasyTier\*" LinkBase="EasyTier" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

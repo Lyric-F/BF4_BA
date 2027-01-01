@@ -33,3 +33,72 @@ body .toast{left:50%;max-width:80%}
 body .notice{border-radius:6px}
 body .metric,body .weapon-group{border-radius:6px}
 @media(max-width:850px){body main{padding:0 20px 20px}body main>header h1{font-size:24px}}
+
+/* The native pane already supplies page navigation. Within the bot editor,
+   keep section links and the single set of save actions in reach. */
+html{scroll-padding-block:60px 84px}
+.ba-jump{display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 10px;margin:0 0 8px}
+body .ba-jump .button{position:relative;border:0;background:none;box-shadow:none;color:var(--muted);font-size:14px;padding:6px 2px 11px}
+body .ba-jump .button:hover{color:var(--text);background:none}
+body .ba-jump [aria-current=location]{color:var(--text);font-weight:600}
+.ba-jump [aria-current=location]::after{content:"";position:absolute;bottom:2px;left:2px;right:2px;height:3px;border-radius:3px;background:var(--primary)}
+#page-loadout .card{margin-bottom:14px;padding:18px 20px}
+#page-loadout h2{font-size:16px}
+#page-loadout .section-heading{margin-bottom:12px}
+#page-loadout :is(.pill,#fill-status){font-size:12px;font-variant-numeric:tabular-nums}
+#ba-modes{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px;min-width:0;width:100%;margin:0}
+#ba-modes label{flex:1;position:relative;text-align:center}
+#ba-modes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#ba-modes span{display:block;padding:6px 4px;color:var(--muted);border-radius:5px;border:1px solid transparent}
+#ba-modes input:hover+span{background:var(--hover)}
+#ba-modes input:checked+span{background:var(--panel);border-color:var(--control);color:var(--blue);box-shadow:0 1px 2px #0001;font-weight:600}
+#ba-modes input:focus-visible+span{outline:2px solid var(--blue)}
+#ba-modes input:disabled+span{opacity:.6}
+#ba-fill #fill-card{padding:0;margin:18px 0 0;box-shadow:none;border:none}
+#ba-fill .section-heading{display:none}
+#ba-fill #fill-status{color:var(--muted)}
+#ba-fill #fill-detail{margin:10px 0 0;padding-top:8px}
+#ba-fill .fill-team-fields{max-width:none}
+#ba-fill .bot-actions label{color:var(--text);font-size:14px}
+#ba-fill .bot-actions input{margin-right:12px}
+.ba-initial,#ba-count-field .field{display:flex;align-items:center;flex-direction:row;gap:10px;flex-wrap:wrap}
+.ba-initial{margin-top:16px}
+.ba-initial p{flex:1 1 215px;margin-left:4px}
+#ba-count-field input{width:84px}
+#ba-count-field .field-range{display:none}
+#ba-plan{font-size:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+#ba-plan:not(:empty),#bot-result:not(.hidden){margin-top:10px}
+.ba-behavior-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ba-behavior-grid h3{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.ba-behavior-grid .field{min-height:34px;cursor:pointer}
+.ba-behavior-grid>div+div{padding-left:24px;border-left:1px solid var(--line)}
+#ba-damage{background:var(--panel);border:1px solid var(--line)}
+#ba-damage .damage-slider{max-width:none}
+#ba-equipment{margin-top:22px}
+#ba-equipment .performance-note{margin:0 0 15px}
+#ba-equipment .weapon-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,234px),1fr))}
+#ba-equipment .loadout-presets{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#ba-equipment .loadout-preset-card button{white-space:normal;width:100%}
+#page-maps #settings-rotation{margin:20px 0 14px}
+#settings-rotation > .muted{margin-bottom:12px}
+#settings-rotation .section-heading h3{margin-right:auto;font-size:16px}
+#page-overview .overview-grid,#page-overview .overview-column{grid-template-columns:1fr}
+#page-overview .overview-column{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#page-materials .client-card .field-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#page-materials .material-section > button{margin-top:16px}
+.ba-save{padding:12px 16px;box-shadow:0 -3px 16px #0000000d}
+.ba-save .button[hidden]{display:none}
+.ba-save>span{color:var(--muted)}
+.ba-save>div{justify-content:flex-end}
+body .toast{bottom:85px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 44px);pointer-events:none}
+@media(max-width:720px){
+  .ba-jump{gap:15px}
+  .ba-save{padding:12px;align-items:stretch;flex-direction:column;gap:6px}
+  .ba-save>div{justify-content:flex-start}
+  body .toast{bottom:122px}
+}
+@media(max-width:540px){
+  .ba-behavior-grid{grid-template-columns:1fr;gap:12px}
+  .ba-behavior-grid>div+div{padding:12px 0 0;border-left:none;border-top:1px solid var(--line)}
+  .ba-jump{gap:12px;flex-wrap:wrap}
+}

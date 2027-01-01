@@ -95,7 +95,7 @@ public sealed partial class MainWindow
             var selected=lines[RoomLine.SelectedIndex];
             var current=Installation.Load(opt.Install);
             if(current==null&&!File.Exists(Path.Combine(opt.Source,"BF4BlazeServer.exe"))){
-                Go("setup");throw new Exception("请先在开服配置中选择完整的 V2 Server。");
+                Go("setup");throw new Exception("请先在「部署与偏好」中选择完整的 V2 Server。");
             }
             string external=selected.Kind=="manual"?RoomPublic.Text.Trim():"";
             if(selected.Kind=="manual"&&(!IPAddress.TryParse(external,out var ip)||ip.AddressFamily!=AddressFamily.InterNetwork||

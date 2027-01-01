@@ -10,7 +10,29 @@ public sealed partial class MainWindow
     WebView2? web;
     string? origin;
     bool webReady,creating;
-    static bool IsManagement(string key)=>key is "overview" or "players" or "profiles" or "maps" or "settings" or "loadout" or "sound" or "aim" or "activity";
+    static bool IsManagement(string key)=>key is "overview" or "players" or "profiles" or "maps" or "settings" or "loadout" or "sound" or "materials" or "aim" or "activity";
+
+    // Build the embedded view in memory. The verified 0.8.6 files on disk and
+    // the standalone panel stay untouched. Fail visibly on a different layout.
+    static Dictionary<string,string> PanelResources(string root){
+        string Panel(string file)=>File.ReadAllText(Path.Combine(Files.Package,"panel","dist",file));
+        string Bridge(string file)=>File.ReadAllText(Path.Combine(Files.Base,"Bridge",file));
+        string Extend(string file,string marker,string code){
+            string source=Panel(file);
+            int pos=source.IndexOf(marker,StringComparison.Ordinal);
+            if(pos<0||pos!=source.LastIndexOf(marker,StringComparison.Ordinal))
+                throw new InvalidDataException($"无法识别 {file}，请检查 0.8.6 面板文件。");
+            return source.Insert(pos,code);
+        }
+        return new(){
+            [root+"style.css"]=Panel("style.css")+"\n"+Bridge("fluent.css"),
+            [root+"app.js"]=Extend("app.js","try{token=(await api(",Bridge("management.js")+"\n"),
+            // Let the shared Save bar read the existing editors' draft and
+            // acknowledge only successful writes, without duplicating controls.
+            [root+"loadout.js"]=Extend("loadout.js","show:async()=>", "draft:()=>data?.policy,accept:()=>{dirty=false;},reload:load,"),
+            [root+"bot-damage.js"]=Extend("bot-damage.js","show:async()=>", "draft:()=>data,accept:next=>{dirty=false;setState(next);},reload:load,")
+        };
+    }
     void ShowGate(){
         WebContainer.Visibility=Visibility.Collapsed;Gate.Visibility=Visibility.Visible;
         var name=pages[page].Content;
@@ -77,14 +99,17 @@ public sealed partial class MainWindow
                 else if(message=="battlelog")Open("http://127.0.0.1/bf4/");
                 else if(message.StartsWith("page:")&&IsManagement(page)&&IsManagement(message[5..])&&message[5..]!=page)Go(message[5..]);
             };
-            string css=File.ReadAllText(Path.Combine(Files.Package,"panel","dist","style.css"))+"\n"+File.ReadAllText(Path.Combine(Files.Base,"Bridge","fluent.css"));
-            var url=origin+"style.css";
+            var resources=PanelResources(origin);
             var protocol=origin+"bf4-ba/check-protocol";
-            core.AddWebResourceRequestedFilter(url,CoreWebView2WebResourceContext.Stylesheet);
+            foreach(var uri in resources.Keys)
+                core.AddWebResourceRequestedFilter(uri,CoreWebView2WebResourceContext.All);
             core.AddWebResourceRequestedFilter(protocol,CoreWebView2WebResourceContext.All);
             core.WebResourceRequested+=async (_,args)=>{
-                if(args.Request.Uri==url)
-                    args.Response=core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(css)).AsRandomAccessStream(),200,"OK","Content-Type: text/css; charset=utf-8\r\nCache-Control: no-store");
+                if(resources.TryGetValue(args.Request.Uri,out var content)){
+                    var mime=args.Request.Uri.EndsWith(".css")?"text/css":"text/javascript";
+                    args.Response=core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(content)).AsRandomAccessStream(),200,"OK",$"Content-Type: {mime}; charset=utf-8\r\nCache-Control: no-store");
+                    return;
+                }
                 if(args.Request.Uri!=protocol)return;
                 var pending=args.GetDeferral();
                 try{

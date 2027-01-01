@@ -49,15 +49,15 @@ public sealed partial class MainWindow : Window
             pages[key]=item;
             if(foot)Navigation.FooterMenuItems.Add(item);else Navigation.MenuItems.Add(item);
         }
-        Add("home","作战大厅","\uE80F");Add("client","游戏启动","\uE7FC");
-        Add("room","好友联机","\uE902");
+        Add("home","作战大厅","\uE80F");Add("room","好友联机","\uE902");Add("client","游戏启动","\uE7FC");
+        Navigation.MenuItems.Add(new NavigationViewItemHeader{Content="对局管理"});
+        Add("loadout","人机设置","\uE99A");Add("maps","地图轮换","\uE707");
+        Add("players","玩家管理","\uE716");Add("profiles","玩家存档","\uE8B7");
         Navigation.MenuItems.Add(new NavigationViewItemHeader{Content="服务器"});
-        Add("overview","服务概览","\uE9D9");Add("players","玩家管理","\uE716");Add("profiles","玩家存档","\uE8B7");
-        Add("maps","地图轮换","\uE707");
-        Navigation.MenuItems.Add(new NavigationViewItemHeader{Content="对局"});
-        Add("settings","服务器设置","\uE9E9");Add("loadout","人机设置","\uE99A");Add("sound","音效设置","\uE995");
-        Add("aim","本地娱乐","\uE7FC");Add("activity","操作日志","\uE81C");
-        Add("tools","高级工具","\uE90F",true);Add("setup","开服配置","\uE713",true);
+        Add("overview","服务概览","\uE9D9");Add("settings","服务器设置","\uE9E9");Add("activity","操作日志","\uE81C");
+        Navigation.MenuItems.Add(new NavigationViewItemHeader{Content="游戏体验"});
+        Add("sound","音效设置","\uE995");Add("materials","自定义材质","\uE91B");Add("aim","本地娱乐","\uE7FC");
+        Add("tools","高级工具","\uE90F",true);Add("setup","部署与偏好","\uE713",true);
         GameDir.Text=opt.Game;Player.Text=opt.Player;Extra.Text=opt.Extra;Remote.Text=opt.Friend;
         Source.Text=opt.Source;Install.Text=opt.Install;NewName.Text=opt.Name;
         Existing.Visibility=Show(Directory.Exists(opt.Existing));

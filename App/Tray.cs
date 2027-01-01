@@ -98,7 +98,7 @@ public sealed partial class MainWindow
         asking=true;
         try{
             var box=new ContentDialog{XamlRoot=Root.XamlRoot,RequestedTheme=Root.RequestedTheme,Title="服务仍在运行",
-                Content="收起到托盘后双击图标可重新打开。退出 BF4_BA 也会保留后台服务。可在开服配置中更改此偏好。",
+                Content="收起到托盘后双击图标可重新打开。退出 BF4_BA 也会保留后台服务。可在「部署与偏好」中更改此选项。",
                 PrimaryButtonText="收起到托盘",SecondaryButtonText="退出并保留服务",CloseButtonText="取消"};
             var result=await box.ShowAsync();
             if(result==ContentDialogResult.None)return;

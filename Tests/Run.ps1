@@ -20,10 +20,10 @@ try{
     $bin=Join-Path $base 'release\BF4_BA\BF4_BA.exe'
     [IO.File]::WriteAllText($report,'Starting')
     $proc=Start-Process -FilePath $bin -ArgumentList '--smoke' -PassThru -WindowStyle Hidden
-    if(-not $proc.WaitForExit(60000)){throw 'Window checks timed out'}
+    if(-not $proc.WaitForExit(100000)){throw 'Window checks timed out'}
     $log=Get-Content -LiteralPath $report -Encoding UTF8
     $log | Write-Host
-    if($proc.ExitCode -or $log[-1] -ne 'OK complete' -or $log -notcontains 'OK paste room invitation' -or $log -notcontains 'OK embedded protocol check' -or $log -notcontains 'OK native launch link'){throw 'Window checks failed'}
+    if($proc.ExitCode -or $log[-1] -ne 'OK complete' -or $log -notcontains 'OK paste room invitation' -or $log -notcontains 'OK embedded protocol check' -or $log -notcontains 'OK native launch link' -or $log -notcontains 'OK isolated editor saves "passed"'){throw 'Window checks failed'}
 }finally{
     if(Test-Path -LiteralPath "$root\runtime\panel-process.json"){& "$PSScriptRoot\Worker.ps1" StopPanel}
 }

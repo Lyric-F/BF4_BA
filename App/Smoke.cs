@@ -27,6 +27,18 @@ public sealed partial class MainWindow
             File.WriteAllLines(Path.Combine(CheckDir,"ui-test.txt"),lines);
             if(!value)throw new Exception(name);
         }
+        async Task Expect(string expression,string name){
+            for(int attempt=0;attempt<80;attempt++){
+                if(await web!.ExecuteScriptAsync("Boolean("+expression+")")=="true"){Check(true,name);return;}
+                await Task.Delay(100);
+            }
+            string error=await web!.ExecuteScriptAsync("document.querySelector('#global-error')?.textContent+' '+document.querySelector('#toast')?.textContent");
+            Check(false,name+" "+error);
+        }
+        async Task Preview(string key){
+            using var image=File.Create(Path.Combine(CheckDir,key+".png"));
+            await web!.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image.AsRandomAccessStream());
+        }
         try{
             Root.Background=new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255,242,244,248));
             await Task.Delay(700);
@@ -54,6 +66,7 @@ public sealed partial class MainWindow
                 Go("overview");
                 for(int delay=0;delay<120&&!webReady;delay++)await Task.Delay(150);
                 Check(webReady,"WebView2 connection "+Notice.Message);
+                await Expect("document.querySelector('#ba-count #field-initialBots')","bot editor ready");
                 await web!.ExecuteScriptAsync("window.protocolTest='waiting';fetch('/bf4-ba/check-protocol',{method:'POST'}).then(r=>r.text()).then(t=>window.protocolTest=t).catch(()=>window.protocolTest='failed')");
                 for(int delay=0;delay<100&&await web.ExecuteScriptAsync("window.protocolTest")=="\"waiting\"";delay++)await Task.Delay(100);
                 Check(await web.ExecuteScriptAsync("window.protocolTest")=="\"OK\"","embedded protocol check");
@@ -63,15 +76,43 @@ public sealed partial class MainWindow
                     Check(selected==JsonSerializer.Serialize(key),"navigation "+key);
                     Check(await web.ExecuteScriptAsync("getComputedStyle(document.querySelector('.sidebar')).display")==@"""none""","embedded layout "+key);
                     Check(await web.ExecuteScriptAsync("document.documentElement.scrollWidth <= window.innerWidth+2")=="true","no horizontal overflow "+key);
-                    if(key is "overview" or "maps" or "sound" or "players"){
-                        using var image=File.Create(Path.Combine(CheckDir,key+".png"));
-                        await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image.AsRandomAccessStream());
-                    }
+                    if(key is "overview" or "maps" or "sound" or "players" or "loadout" or "materials" or "settings")await Preview(key);
                 }
                 Go("maps");await Task.Delay(300);
-                await web!.ExecuteScriptAsync("document.querySelector('#page-maps .header-actions .primary')?.click()");
+                await web!.ExecuteScriptAsync("document.querySelector('#edit-rotation').click()");
                 await Task.Delay(400);
-                Check(page=="settings" && (await web.ExecuteScriptAsync("document.querySelectorAll('#rotation-editor .rotation-row').length"))=="13","edit rotation");
+                Check(page=="maps" && (await web.ExecuteScriptAsync("document.querySelectorAll('#page-maps #rotation-editor .rotation-row').length"))=="13","edit rotation in maps");
+                await Expect("!document.querySelector('#page-settings [data-field^=bot], #page-settings #field-initialBots, #page-settings #settings-rotation, #page-players #fill-card')","no duplicate controls");
+                await Expect("document.querySelector('#ba-behavior').querySelectorAll('[data-field]').length===6 && document.querySelector('#page-loadout #loadout-vehicles') && document.querySelector('#page-loadout #fill-card')","bot controls together");
+                Go("players");await Task.Delay(300);
+                await web.ExecuteScriptAsync("document.querySelector('#manage-bots').click()");
+                await Task.Delay(500);
+                Check(page=="loadout","player shortcut");
+                await Expect("document.querySelector('#weapon-groups input[data-id]')","weapon controls");
+                foreach(var mode in new[]{"fixed","auto","teams"}){
+                    await web.ExecuteScriptAsync($"document.querySelector('#ba-modes [value={mode}]').click()");
+                    await Task.Delay(100);
+                    var fields=mode switch{"fixed"=>"#ba-fill","teams"=>"#fill-team-fields",_=>"#fill-auto-fields"};
+                    await Expect($"document.querySelector('{fields}').getClientRects().length{(mode=="fixed"?"===0":">0")}","mode "+mode);
+                    await Preview("bots-"+mode);
+                }
+                await web.ExecuteScriptAsync("document.querySelector('#ba-clear').click()");
+                await Expect("document.querySelector('#field-initialBots').value==='0' && !document.querySelector('#bots-save').disabled","bot draft");
+                Go("settings");await Task.Delay(300);
+                Go("loadout");await Task.Delay(450);
+                await Expect("document.querySelector('#field-initialBots').value==='0' && document.querySelector('#ba-modes [value=teams]').checked","draft preserved on navigation");
+                ThemeChoice.SelectedIndex=1;
+                await Task.Delay(350);await Preview("bots-light");
+                if(!live.Online && !live.BlazeReachable && live.GameProcess!="running" &&
+                    installation.ServerName=="BF4 BA Test" && installation.AdvertiseAddress=="127.0.0.1"){
+                    using var test=new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream("Tests.Editors.js")!);
+                    await web.ExecuteScriptAsync(await test.ReadToEndAsync());
+                    for(int i=0;i<220 && await web.ExecuteScriptAsync("window.editorTest")=="\"running\"";i++)
+                        await Task.Delay(100);
+                    string result=await web.ExecuteScriptAsync("window.editorTest");
+                    Check(result=="\"passed\"","isolated editor saves "+result);
+                }
+                Go("materials");await Task.Delay(300);
                 await web!.ExecuteScriptAsync("document.querySelector('.client-card .material-section > button')?.click()");
                 await Task.Delay(300);Check(page=="client","native launch link");
             }

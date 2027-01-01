@@ -112,10 +112,13 @@
                 <Button Grid.Column="2" Click="NextMap" AutomationProperties.Name="下一组地图" Style="{StaticResource SubtleButtonStyle}"><FontIcon Glyph="&#xE76C;" FontSize="13"/></Button>
               </Grid>
               <Grid x:Name="Cards" ColumnSpacing="12" ColumnDefinitions="*,*,*,*"/>
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                 <TextBlock x:Name="HomeHint" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
-                <Button Grid.Column="1" Click="OpenPage" Tag="setup">
-                  <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="14"/><TextBlock Text="开服配置"/></StackPanel>
+                <Button Grid.Column="1" Click="OpenPage" Tag="loadout">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE99A;" FontSize="14"/><TextBlock Text="人机设置"/></StackPanel>
+                </Button>
+                <Button Grid.Column="2" Click="OpenPage" Tag="setup">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="14"/><TextBlock Text="部署与偏好"/></StackPanel>
                 </Button>
               </Grid>
             </StackPanel>
@@ -195,10 +198,10 @@
           </ScrollViewer>
           <ScrollViewer x:Name="Setup" Visibility="Collapsed">
             <StackPanel Spacing="16" Padding="30,22,30,32" MaxWidth="1100">
-              <TextBlock Text="开服配置" Style="{StaticResource PageTitle}"/>
+              <TextBlock Text="部署与偏好" Style="{StaticResource PageTitle}"/>
               <Border Style="{StaticResource Block}">
                 <StackPanel Spacing="14">
-                  <TextBlock Text="服务器" Style="{StaticResource Heading}"/>
+                  <TextBlock Text="服务器安装" Style="{StaticResource Heading}"/>
                   <TextBox x:Name="Source" Header="离线版 Server 源目录" PlaceholderText="选择包含 BF4BlazeServer.exe 的目录"/>
                   <Button Click="Browse" Tag="source" Content="选择 Server 文件夹"/>
                   <TextBox x:Name="Install" Header="独立安装目录" PlaceholderText="例如 D:\BF4_BA_Server"/>
@@ -258,7 +261,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <Button x:Name="LaunchClient" Click="LaunchClick" Content="启动游戏" Style="{StaticResource AccentButtonStyle}"/>
                   <Button Click="SaveClientClick" Content="保存设置"/>
-                  <Button Click="OpenPage" Tag="overview" Content="自定义材质"/>
+                  <Button Click="OpenPage" Tag="materials" Content="自定义材质"/>
                 </StackPanel>
               </StackPanel></Border>
               <Border Style="{StaticResource Block}"><StackPanel Spacing="8">
@@ -312,7 +315,7 @@
             <TextBlock x:Name="GateDetail" TextAlignment="Center" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
               <Button x:Name="ConnectButton" Content="启动管理服务" Click="PrepareClick" Style="{StaticResource AccentButtonStyle}"/>
-              <Button Content="开服配置" Tag="setup" Click="OpenPage"/>
+              <Button Content="部署与偏好" Tag="setup" Click="OpenPage"/>
             </StackPanel>
           </StackPanel>
           <Grid x:Name="WebContainer" Visibility="Collapsed"/>

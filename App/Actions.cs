@@ -85,7 +85,7 @@ public sealed partial class MainWindow
         Install.Text=root;Source.Text=src;Save();Render();await Refresh();
     }
     async void SaveSetupClick(object s,RoutedEventArgs e){
-        try{await SaveSetup();Notify("开服配置已保存。",InfoBarSeverity.Success);Go("home");}
+        try{await SaveSetup();Notify("部署配置已保存。",InfoBarSeverity.Success);Go("home");}
         catch(Exception ex){Notify(ex.Message,InfoBarSeverity.Error);}
     }
     void ExistingClick(object s,RoutedEventArgs e)=>Install.Text=opt.Existing;

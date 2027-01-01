@@ -30,15 +30,6 @@
     action.className = "button secondary";
     action.addEventListener("click", () => emit("client"));
     client?.querySelector(".material-section")?.append(action);
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.textContent = "编辑轮换";
-    edit.className = "button primary";
-    edit.addEventListener("click", () => {
-      document.querySelector(".nav[data-page=settings]")?.click();
-      requestAnimationFrame(() => document.getElementById("rotation-editor")?.scrollIntoView({block:"center"}));
-    });
-    document.querySelector("#page-maps .header-actions")?.append(edit);
     document.getElementById("client-start")?.addEventListener("click", event => {
       event.preventDefault();event.stopImmediatePropagation();emit("client");
     }, true);
